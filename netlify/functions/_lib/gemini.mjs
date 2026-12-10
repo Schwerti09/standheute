@@ -1,10 +1,9 @@
 const json = (data, status=200) => new Response(JSON.stringify(data), {status, headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store"}});
-const MODEL = process.env.GEMINI_MODEL || "gemini-2.5-flash";
+const MODEL = process.env.GEMINI_MODEL || "gemini-3.8-flash";
 export async function callGemini(prompt, maxOutputTokens=1800) {
   const key = process.env.GEMINI_API_KEY;
   if (!key) throw new Error("GEMINI_API_KEY fehlt in den Netlify-Umgebungsvariablen (Scope Functions).");
-  const base = (process.env.GOOGLE_GEMINI_BASE_URL || "https://generativelanguage.googleapis.com").replace(/\/$/,"");
-  const response = await fetch(`${base}/v1beta/models/${MODEL}:generateContent`, {
+  const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`, {
     method:"POST",
     headers:{"content-type":"application/json","x-goog-api-key":key},
     body:JSON.stringify({
