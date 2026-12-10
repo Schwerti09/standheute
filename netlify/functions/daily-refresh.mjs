@@ -1,11 +1,9 @@
-import {callGemini} from "./_lib/gemini.mjs";
-import {getStore} from "@netlify/blobs";
 export default async () => {
-  const names=["ChatGPT / OpenAI","Claude / Anthropic","Gemini / Google","Grok / xAI","Perplexity","Microsoft Copilot","Mistral","DeepSeek","Meta AI"];
-  const prompt=`Tägliches Update des deutschsprachigen KI-Handbuchs StandHeute. Recherchiere für den ${new Date().toISOString().slice(0,10)} Neuigkeiten und Änderungen bei: ${names.join(", ")}. Verwende Google Search, bevorzuge offizielle Quellen, unterscheide bestätigte Fakten und offene Punkte, nenne Veröffentlichungsdatum und Quellenlinks. Keine erfundenen Preise, Features oder Release-Daten. Deutsch, übersichtlich, pro Anbieter eigener Abschnitt.`;
-  const result=await callGemini(prompt,2800);
-  const store=getStore("standheute-research",{region:"eu-central-1"});
-  await store.setJSON("latest",{...result,scope:"alle neun KI-Systeme",storedAt:new Date().toISOString(),status:result.grounded?"grounded":"sources-not-returned"});
-  return new Response("StandHeute research refreshed",{status:200});
+  const base=(process.env.URL||"").replace(/\/$/,"");
+  if(!base) throw new Error("Netlify URL environment variable is missing.");
+  const response=await fetch(base+"/.netlify/functions/daily-research-background",{method:"POST"});
+  if(!response.ok && response.status!==202) throw new Error("Could not start daily background research: "+response.status);
+  console.log("StandHeute daily background research queued.");
+  return new Response("StandHeute daily research queued",{status:202});
 };
 export const config={schedule:"0 6 * * *"};
