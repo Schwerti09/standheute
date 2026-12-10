@@ -4,7 +4,8 @@ const providers=["ChatGPT / OpenAI","Claude / Anthropic","Gemini / Google","Grok
 export default async (req) => {
   if(req.method!=="POST") return json({error:"POST erforderlich."},405);
   try {
-    if(!(await rateLimit(req,"research",3,60*60*1000))) return json({ok:false,error:"Das Recherche-Limit ist erreicht. Bitte später erneut versuchen."},429);
+    // Separate v2 namespace also clears the overly restrictive previous 3/hour counter.
+    if(!(await rateLimit(req,"research-v2",12,15*60*1000))) return json({ok:false,error:"Du hast das Recherche-Limit von 12 Anfragen in 15 Minuten erreicht. Bitte kurz warten."},429);
     const body=await req.json().catch(()=>({}));
     const target=String(body.provider||"alle neun KI-Systeme").slice(0,80);
     const scope=target==="alle neun KI-Systeme"?providers.join(", "):target;
