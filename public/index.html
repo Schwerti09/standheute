@@ -358,10 +358,42 @@ function showQuiz(){const q=quiz[qi],fb=$("#quizFeedback");$("#quizProgress").te
 $$('#quizOptions button').forEach(b=>b.onclick=()=>{const ok=b.dataset.a===q[1];if(ok)points++;fb.textContent=(ok?"✓ Richtig. ":"✕ Nicht ganz. ")+q[2];fb.className="qfeedback "+(ok?"ok":"no");$("#quizOptions").innerHTML='<button id="nextQ">'+(qi<quiz.length-1?"Nächste Frage →":"Ergebnis anzeigen ↗")+'</button>';
 $("#nextQ").onclick=()=>{if(qi<quiz.length-1){qi++;showQuiz()}else{$("#quizProgress").textContent="Quiz abgeschlossen";$("#quizBar").style.width="100%";$("#quizQuestion").textContent="Du hast "+points+" von "+quiz.length+" Punkten erreicht.";$("#quizOptions").innerHTML='<button id="restartQ">Noch einmal spielen ↻</button>';fb.className="qfeedback";fb.textContent="Lernen heißt auch: Quellen und Unsicherheiten ernst nehmen.";$("#restartQ").onclick=()=>{qi=0;points=0;showQuiz()}}}})}showQuiz();
 
-/* ---------- Selbsttest ---------- */
-const checks=[["Anbieter-Handbuch",()=>$$("#providers .provider").length===9],["Preis-Radar",()=>$$("#priceRadar .price").length===9],["Neuigkeiten",()=>$$("#news .newsitem").length>=30],["KI-Lehrer",()=>!!$("#askBtn")&&!!$("#question")],["Token-Labor",()=>!!$("#tokenInput")&&!!$("#tokens")],["Notiz-Check",()=>!!$("#checkNotes")],["KI-Zeitreise",()=>!!$("#yearRange")],["KI-Finder",()=>!!$("#finderResult")],["Kosten-Rechner",()=>$$("#calcRows input").length===9],["Quiz",()=>!!$("#quizOptions button")]];
-$("#selfTest").onclick=()=>{const r=checks.map(([n,f])=>({n,ok:!!f()})),pass=r.filter(x=>x.ok).length;$("#testResults").innerHTML='<div class="'+(pass===10?"ok":"bad")+'"><b>'+pass+' / 10 Module</b><span>Browser-Selbsttest</span></div>'+r.map((x,i)=>'<div class="'+(x.ok?"ok":"bad")+'" style="animation-delay:'+i*40+'ms"><b>'+(x.ok?"✓ ":"✕ ")+x.n+'</b><span>'+(x.ok?"Elemente gefunden":"Element fehlt")+'</span></div>').join("");toast(pass+" von 10 Modulen gefunden.")};
-
+/* ---------- Selbsttest: echte Funktions- und API-Prüfung ---------- */
+const selfTestBtn=$("#selfTest");
+const testResults=$("#testResults");
+const selfTestChecks=[
+["Anbieter-Handbuch",()=>{const cards=$$("#providers .provider");return cards.length===P.length&&!!$("#providerDetail").querySelector(".dgrid")&&!!$("#providerDetail").querySelector(".extlink")?"9 Anbieter-Karten und Detailansicht geladen":false}],
+["Preis-Radar",()=>{const cards=$$("#priceRadar .price");return cards.length===P.length&&cards.every(x=>x.querySelector(".range"))?"Preis-Karten mit Einstiegs- und Spitzenpreis geladen":false}],
+["Neuigkeiten",()=>{const items=$$("#news .newsitem");return items.length>=30?items.length+" Meldungen geladen":false}],
+["KI-Lehrer Oberfläche",()=>!!$("#askBtn")&&!!$("#question")&&!!$("#answer")?"Eingabe, Senden und Antwortbereich vorhanden":false],
+["Token-Labor",()=>{const el=$("#tokenInput"),old=el.value;el.value="StandHeute Selbsttest 123";tokenize();const ok=$$("#tokens .token").length>=3;el.value=old;tokenize();return ok?"Text wird in illustrative Segmente zerlegt":false}],
+["Notiz-Check",()=>{const input=$("#notes"),old=input.value;input.value="Selbsttest: Diese Aussage ist möglicherweise unvollständig.";$("#checkNotes").click();const ok=$("#noteResults").textContent.includes("Selbsttest");input.value=old;$("#checkNotes").click();return ok?"Aussagen werden analysiert und ausgegeben":false}],
+["KI-Zeitreise",()=>{const el=$("#yearRange");if(!el||!$("#milestone")||!$("#milestoneText"))return false;const old=el.value;el.value=el.max;timeline();const ok=!!$("#milestone").textContent&&!!$("#milestoneText").textContent;el.value=old;timeline();return ok?"Jahresregler aktualisiert den Meilenstein":false}],
+["KI-Finder",()=>{rank();return $$("#finderResult .rank").length===3?"Top-3-Empfehlungen werden berechnet":false}],
+["Kosten-Rechner",()=>{const inputs=$$("#calcRows input"),old=inputs.map(x=>x.checked);if(inputs.length!==9)return false;inputs[0].checked=true;calc();const ok=$("#monthlyTotal").textContent.trim()!==""&&$("#annualTotal").textContent.trim()!=="";inputs.forEach((x,i)=>x.checked=old[i]);calc();return ok?"Monats- und Jahreskosten werden berechnet":false}],
+["Quiz",()=>quiz.length===5&&!!$("#quizQuestion").textContent&&$$("#quizOptions button").length>0?"Fragen, Antwortbuttons und Feedback geladen":false],
+["KI-Lehrer API",async()=>{if(!$("#askBtn")||!$("#question"))return false;let answer="";const d=await streamPost("/.netlify/functions/ask",{question:"Antworte nur mit: API-Test erfolgreich.",level:"einfach",mode:"teacher",web:"off",history:[]},{onText:x=>answer+=x});return answer.trim().length>0?"Gemini hat geantwortet ("+(d.model||"Modell nicht gemeldet")+")":false}],
+["Live-Recherche API",async()=>{let answer="";const d=await streamPost("/.netlify/functions/research",{provider:"Selbsttest: aktuelle KI-Systeme"},{onText:x=>answer+=x});return answer.trim().length>0?"Recherche-Endpoint liefert Text"+(d.sources?.length?" und "+d.sources.length+" Quellen":""):"":false}]
+];
+let selfTestRunning=false;
+selfTestBtn.onclick=async()=>{
+ if(selfTestRunning)return;
+ selfTestRunning=true;selfTestBtn.disabled=true;selfTestBtn.textContent="Prüfe Module …";
+ const rows=selfTestChecks.map(([name])=>({name,status:"waiting",detail:"Wartet"}));
+ const paint=()=>{const passed=rows.filter(x=>x.status==="ok").length,failed=rows.filter(x=>x.status==="fail").length,waiting=rows.length-passed-failed;
+ testResults.innerHTML='<div class="testsummary"><b>'+passed+' / '+rows.length+' bestanden</b><span>'+failed+' Fehler · '+waiting+' offen</span></div>'+rows.map(x=>'<div class="'+(x.status==="ok"?"ok":x.status==="fail"?"bad":"")+'"><b>'+(x.status==="ok"?"✓ ":x.status==="fail"?"✕ ":"… ")+esc(x.name)+'</b><span>'+esc(x.detail)+'</span></div>').join("");
+ };
+ paint();
+ for(let i=0;i<selfTestChecks.length;i++){
+  const [name,check]=selfTestChecks[i];rows[i].status="running";rows[i].detail="Wird geprüft …";paint();
+  try{const detail=await check();rows[i].status=detail?"ok":"fail";rows[i].detail=detail||"Prüfung fehlgeschlagen – Element oder Funktion fehlt";}
+  catch(e){rows[i].status="fail";rows[i].detail=e?.message||"Fehler bei der Prüfung";}
+  paint();
+ }
+ const passed=rows.filter(x=>x.status==="ok").length;
+ toast(passed+" von "+rows.length+" Prüfungen bestanden.");
+ selfTestBtn.disabled=false;selfTestBtn.innerHTML='Selbsttest erneut starten <span class="arr">↗</span>';selfTestRunning=false;
+};
 /* ---------- Command palette ---------- */
 const pal=$("#palette"),pIn=$("#pInput"),pList=$("#pList");let pSel=0,pItems=[];
 const targets=[["01","Handbuch","handbuch"],["02","Preis-Radar","preise"],["03","Updates & Live-Recherche","neuigkeiten"],["04","KI-Lehrer","lehrer"],["05","KI-Labor","labor"],["06","KI-Finder","finder"],["07","Kosten-Rechner","kosten"],["08","Quiz","quiz"],["09","Selbsttest","qualitaet"]];
