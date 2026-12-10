@@ -11,8 +11,7 @@ Eine hochwertige, responsive KI-Wissensplattform mit neun Anbieterprofilen, voll
 ## Umgebungsvariablen
 In Netlify unter Project configuration → Environment variables:
 - `GEMINI_API_KEY`: Google AI Studio API-Key, Scope muss **Functions** enthalten.
-- Optional `GEMINI_MODEL`: Standard `gemini-2.5-flash`.
-- Optional `GOOGLE_GEMINI_BASE_URL`: nur setzen, wenn bewusst ein kompatibler Gemini-Gateway-Endpunkt genutzt wird.
+- Optional `GEMINI_MODEL`: Standard `gemini-3.8-flash` (muss für deinen Google-API-Key freigeschaltet sein).
 
 API-Key niemals in HTML/Browser-JavaScript oder im Repository hinterlegen. Nach Änderungen an Environment Variables neu deployen.
 
