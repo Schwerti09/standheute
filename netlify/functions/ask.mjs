@@ -1,9 +1,10 @@
-import {callGemini,json} from "./_lib/gemini.mjs";
+import {callGemini,json,rateLimit} from "./_lib/gemini.mjs";
 const cors = {"access-control-allow-origin":"*","access-control-allow-methods":"POST, OPTIONS","access-control-allow-headers":"content-type"};
 export default async (req) => {
   if(req.method==="OPTIONS") return new Response(null,{status:204,headers:cors});
   if(req.method!=="POST") return json({error:"POST erforderlich."},405);
   try {
+    if(!(await rateLimit(req,"teacher",40,10*60*1000))) return new Response(JSON.stringify({ok:false,error:"Zu viele Anfragen in kurzer Zeit. Bitte warte einige Minuten."}),{status:429,headers:{...cors,"content-type":"application/json"}});
     const body=await req.json();
     const question=String(body.question||"").trim().slice(0,4000);
     const mode=body.mode==="research"?"research":"teacher";
