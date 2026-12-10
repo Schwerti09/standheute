@@ -1,40 +1,50 @@
 const json = (data, status=200) => new Response(JSON.stringify(data), {status, headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store"}});
 const MODEL = process.env.GEMINI_MODEL || "gemini-3.8-flash";
+
 export async function callGemini(prompt, maxOutputTokens=1800, allowUngrounded=false) {
   const key = process.env.GEMINI_API_KEY;
   if (!key) throw new Error("GEMINI_API_KEY fehlt in den Netlify-Umgebungsvariablen (Scope Functions).");
-  const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`, {
+
+  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`;
+  const headers = {"content-type":"application/json","x-goog-api-key":key};
+  const baseBody = {
+    contents:[{role:"user",parts:[{text:prompt}]}],
+    generationConfig:{maxOutputTokens}
+  };
+
+  let response = await fetch(endpoint, {
     method:"POST",
-    headers:{"content-type":"application/json","x-goog-api-key":key},
-    body:JSON.stringify({
-      contents:[{role:"user",parts:[{text:prompt}]}],
-      tools:[{google_search:{}}],
-      generationConfig:{temperature:0.25,maxOutputTokens}
-    })
+    headers,
+    body:JSON.stringify({...baseBody,tools:[{google_search:{}}]})
   });
   let payload = await response.json().catch(()=>({}));
+
   if (!response.ok && allowUngrounded) {
-    const fallback = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`, {
+    response = await fetch(endpoint, {
       method:"POST",
-      headers:{"content-type":"application/json","x-goog-api-key":key},
-      body:JSON.stringify({
-        contents:[{role:"user",parts:[{text:prompt}]}],
-        generationConfig:{temperature:0.25,maxOutputTokens}
-      })
+      headers,
+      body:JSON.stringify(baseBody)
     });
-    payload = await fallback.json().catch(()=>({}));
-    if (!fallback.ok) throw new Error(payload.error?.message || `Gemini API Fehler (${fallback.status})`);
-  } else if (!response.ok) {
-    throw new Error(payload.error?.message || `Gemini API Fehler (${response.status})`);
+    payload = await response.json().catch(()=>({}));
   }
+
+  if (!response.ok) {
+    const detail = payload.error?.message || `Gemini API Fehler (${response.status})`;
+    throw new Error(detail);
+  }
+
   const candidate = payload.candidates?.[0];
-  const text = (candidate?.content?.parts || []).map(p=>p.text || "").join("\n").trim();
-  if (!text) throw new Error("Gemini hat keine Textantwort geliefert.");
+  const answer = (candidate?.content?.parts || []).map(p=>p.text || "").join("\n").trim();
+  if (!answer) throw new Error(payload.promptFeedback?.blockReason
+    ? `Gemini hat die Anfrage blockiert: ${payload.promptFeedback.blockReason}`
+    : "Gemini hat keine Textantwort geliefert.");
+
   const chunks = candidate?.groundingMetadata?.groundingChunks || [];
   const sources = chunks.map(c=>c.web).filter(w=>w?.uri).map(w=>({title:w.title || w.uri,url:w.uri}))
     .filter((s,i,a)=>a.findIndex(x=>x.url===s.url)===i).slice(0,12);
-  return {text,sources,model:MODEL,updatedAt:new Date().toISOString(),grounded:!!candidate?.groundingMetadata};
+  return {text:answer,sources,model:MODEL,updatedAt:new Date().toISOString(),grounded:!!candidate?.groundingMetadata};
 }
+
 export async function rateLimit(req, namespace, max, windowMs) {
   try {
     const {getStore}=await import("@netlify/blobs");
