@@ -1,20 +1,43 @@
-import {callGemini,json,rateLimit} from "./_lib/gemini.mjs";
+import {streamResponse,json,rateLimit} from "./_lib/gemini.mjs";
+import {streamAI,AI_MODEL} from "./_lib/ai.mjs";
 const cors = {"access-control-allow-origin":"*","access-control-allow-methods":"POST, OPTIONS","access-control-allow-headers":"content-type"};
+
+// Questions about current products, prices or news need live web search; everything else is answered
+// directly from the model, which is several seconds faster.
+const NEEDS_WEB = /aktuell|heute|gestern|diese woche|neu(e|es|ste|igkeit)|news|preis|kost|tarif|abo|release|version|update|ankündig|derzeit|momentan|gerade|stand\b|latest|2025|2026|2027|vergleich.*(chatgpt|claude|gemini|grok|perplexity|copilot|mistral|deepseek|meta)/i;
+
 export default async (req) => {
   if(req.method==="OPTIONS") return new Response(null,{status:204,headers:cors});
-  if(req.method!=="POST") return json({error:"POST erforderlich."},405);
+  if(req.method!=="POST") return json({error:"POST erforderlich."},405,cors);
   try {
-    if(!(await rateLimit(req,"teacher",40,10*60*1000))) return new Response(JSON.stringify({ok:false,error:"Zu viele Anfragen in kurzer Zeit. Bitte warte einige Minuten."}),{status:429,headers:{...cors,"content-type":"application/json"}});
-    const body=await req.json();
+    const [allowed, body] = await Promise.all([rateLimit(req,"teacher",40,10*60*1000), req.json().catch(()=>({}))]);
+    if(!allowed) return json({ok:false,error:"Zu viele Anfragen in kurzer Zeit. Bitte warte einige Minuten."},429,cors);
     const question=String(body.question||"").trim().slice(0,4000);
     const mode=body.mode==="research"?"research":"teacher";
-    if(!question) return json({error:"Bitte gib eine Frage ein."},400);
-    const prompt = mode==="research"
-      ? `Du bist die Recherche-Redaktion von StandHeute, einem deutschsprachigen KI-Handbuch. Recherchiere mit Google Search den aktuellen Stand (heutiges Datum: ${new Date().toISOString().slice(0,10)}) zu folgender Anfrage: ${question}
-Gib eine prägnante, gut strukturierte deutschsprachige Recherche mit: Kurzfazit, konkrete bestätigte Änderungen/Neuigkeiten, Preise nur wenn eine offizielle aktuelle Quelle sie belegt, Region/Verfügbarkeit, offene Unsicherheiten und "Zuletzt geprüft". Trenne klar bestätigte Fakten von nicht verifizierten Hinweisen. Erfinde keine Modelle, Funktionen, Preise oder Veröffentlichungsdaten. Verlinke Quellen im Text als [Quellentitel](URL), bevorzugt offizielle Anbieter-Dokumentation und Preis-Seiten. Wenn du nichts belastbar bestätigen kannst, sage es offen.`
-      : `Du bist StandHeute, ein exzellenter KI-Dozent für einen KI-Expertenkurs. Antworte auf Deutsch auf die Frage: ${question}
-Lernniveau: ${String(body.level||"verständlich").slice(0,30)}. Erkläre präzise, mit einem anschaulichen Beispiel, typischen Fehlern/Grenzen und einer kleinen Übung oder Kontrollfrage. Nutze aktuelle Web-Recherche, wenn nötig. Trenne belegte Fakten von Einschätzungen. Bei aktuellen Aussagen nenne Datum und Quellenlinks. Keine erfundenen Quellen.`;
-    const result=await callGemini(prompt,mode==="research"?3500:2200,mode!=="research");
-    return new Response(JSON.stringify({ok:true,...result}),{status:200,headers:{...cors,"content-type":"application/json; charset=utf-8","cache-control":"no-store"}});
-  } catch(e) { return new Response(JSON.stringify({ok:false,error:e.message||"Unbekannter Fehler"}),{status:500,headers:{...cors,"content-type":"application/json"}}); }
+    if(!question) return json({ok:false,error:"Bitte gib eine Frage ein."},400,cors);
+    const today=new Date().toISOString().slice(0,10);
+
+    // Short conversation history so follow-up questions work.
+    const history=(Array.isArray(body.history)?body.history:[]).slice(-6)
+      .filter(m=>m&&typeof m.text==="string"&&m.text.trim())
+      .map(m=>({role:m.role==="model"?"assistant":"user",content:m.text.slice(0,3000)}));
+    while(history.length && history[0].role!=="user") history.shift();
+
+    let system, search, maxOutputTokens;
+    if(mode==="research"){
+      system=`Du bist die Recherche-Redaktion von StandHeute, einem deutschsprachigen KI-Handbuch. Heutiges Datum: ${today}. Gib eine prägnante, gut strukturierte deutschsprachige Recherche mit: Kurzfazit, konkrete bestätigte Änderungen/Neuigkeiten, Preise nur wenn eine offizielle aktuelle Quelle sie belegt, Region/Verfügbarkeit, offene Unsicherheiten und "Zuletzt geprüft". Trenne bestätigte Fakten von nicht verifizierten Hinweisen. Erfinde keine Modelle, Funktionen, Preise oder Daten. Verlinke Quellen als [Titel](URL). Nutze die Websuche.`;
+      search=true; maxOutputTokens=3000;
+    } else {
+      const level=String(body.level||"verständlich").slice(0,60);
+      system=`Du bist StandHeute, ein exzellenter, freundlicher KI-Dozent. Heutiges Datum: ${today}. Antworte auf Deutsch, in gut lesbarem Markdown (kurze Absätze, Zwischenüberschriften mit ##, Listen, **Fettungen** sparsam). Lernniveau: ${level}. Verwende keine Emojis. Komm schnell auf den Punkt: erst eine Kernaussage in 1–2 Sätzen, dann Erklärung mit anschaulichem Beispiel, typische Fehler/Grenzen und zum Schluss eine kurze Kontrollfrage. Trenne belegte Fakten von Einschätzungen. Bei aktuellen Aussagen nenne Datum und Quellen. Keine erfundenen Quellen.`;
+      const web=body.web==="on"?true:body.web==="off"?false:NEEDS_WEB.test(question);
+      search=web; maxOutputTokens=1600;
+    }
+
+    const events=streamAI({
+      system, search, maxOutputTokens, effort:"low", signal:req.signal,
+      messages:[...history,{role:"user",content:question}]
+    });
+    return streamResponse(events,{headers:cors,start:{search},model:AI_MODEL});
+  } catch(e) { return json({ok:false,error:e.message||"Unbekannter Fehler"},500,cors); }
 };
