@@ -373,7 +373,7 @@ const selfTestChecks=[
 ["Kosten-Rechner",()=>{const inputs=$$("#calcRows input"),old=inputs.map(x=>x.checked);if(inputs.length!==9)return false;inputs[0].checked=true;calc();const ok=$("#monthlyTotal").textContent.trim()!==""&&$("#annualTotal").textContent.trim()!=="";inputs.forEach((x,i)=>x.checked=old[i]);calc();return ok?"Monats- und Jahreskosten werden berechnet":false}],
 ["Quiz",()=>quiz.length===5&&!!$("#quizQuestion").textContent&&$$("#quizOptions button").length>0?"Fragen, Antwortbuttons und Feedback geladen":false],
 ["KI-Lehrer API",async()=>{if(!$("#askBtn")||!$("#question"))return false;let answer="";const d=await streamPost("/.netlify/functions/ask",{question:"Antworte nur mit: API-Test erfolgreich.",level:"einfach",mode:"teacher",web:"off",history:[]},{onText:x=>answer+=x});return answer.trim().length>0?"Gemini hat geantwortet ("+(d.model||"Modell nicht gemeldet")+")":false}],
-["Live-Recherche API",async()=>{let answer="";const d=await streamPost("/.netlify/functions/research",{provider:"Selbsttest: aktuelle KI-Systeme"},{onText:x=>answer+=x});return answer.trim().length>0?"Recherche-Endpoint liefert Text"+(d.sources?.length?" und "+d.sources.length+" Quellen":""):"":false}]
+["Live-Recherche API",async()=>{let answer="";const d=await streamPost("/.netlify/functions/research",{provider:"Selbsttest: aktuelle KI-Systeme"},{onText:x=>answer+=x});return answer.trim().length>0?"Recherche-Endpoint liefert Text"+(d.sources?.length?" und "+d.sources.length+" Quellen":""):false}]
 ];
 let selfTestRunning=false;
 selfTestBtn.onclick=async()=>{
