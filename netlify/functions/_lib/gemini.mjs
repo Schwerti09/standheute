@@ -22,4 +22,23 @@ export async function callGemini(prompt, maxOutputTokens=1800) {
     .filter((s,i,a)=>a.findIndex(x=>x.url===s.url)===i).slice(0,12);
   return {text,sources,model:MODEL,updatedAt:new Date().toISOString(),grounded:!!candidate?.groundingMetadata};
 }
+export async function rateLimit(req, namespace, max, windowMs) {
+  try {
+    const {getStore}=await import("@netlify/blobs");
+    const {createHash}=await import("node:crypto");
+    const ip=req.headers.get("x-nf-client-connection-ip") || (req.headers.get("x-forwarded-for")||"unknown").split(",")[0].trim();
+    const id=createHash("sha256").update(ip).digest("hex").slice(0,32);
+    const store=getStore("standheute-rate-limits",{region:"eu-central-1"});
+    const key=namespace+":"+id;
+    const now=Date.now();
+    const previous=await store.get(key,{type:"json"});
+    const current=previous && previous.resetAt>now ? previous : {count:0,resetAt:now+windowMs};
+    if(current.count>=max) return false;
+    await store.setJSON(key,{count:current.count+1,resetAt:current.resetAt});
+    return true;
+  } catch (error) {
+    console.error("Rate limit storage unavailable:",error);
+    return true;
+  }
+}
 export { json };
