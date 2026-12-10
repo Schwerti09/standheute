@@ -1,6 +1,6 @@
 const json = (data, status=200) => new Response(JSON.stringify(data), {status, headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store"}});
 const MODEL = process.env.GEMINI_MODEL || "gemini-3.8-flash";
-export async function callGemini(prompt, maxOutputTokens=1800) {
+export async function callGemini(prompt, maxOutputTokens=1800, allowUngrounded=false) {
   const key = process.env.GEMINI_API_KEY;
   if (!key) throw new Error("GEMINI_API_KEY fehlt in den Netlify-Umgebungsvariablen (Scope Functions).");
   const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`, {
@@ -12,8 +12,21 @@ export async function callGemini(prompt, maxOutputTokens=1800) {
       generationConfig:{temperature:0.25,maxOutputTokens}
     })
   });
-  const payload = await response.json().catch(()=>({}));
-  if (!response.ok) throw new Error(payload.error?.message || `Gemini API Fehler (${response.status})`);
+  let payload = await response.json().catch(()=>({}));
+  if (!response.ok && allowUngrounded) {
+    const fallback = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`, {
+      method:"POST",
+      headers:{"content-type":"application/json","x-goog-api-key":key},
+      body:JSON.stringify({
+        contents:[{role:"user",parts:[{text:prompt}]}],
+        generationConfig:{temperature:0.25,maxOutputTokens}
+      })
+    });
+    payload = await fallback.json().catch(()=>({}));
+    if (!fallback.ok) throw new Error(payload.error?.message || `Gemini API Fehler (${fallback.status})`);
+  } else if (!response.ok) {
+    throw new Error(payload.error?.message || `Gemini API Fehler (${response.status})`);
+  }
   const candidate = payload.candidates?.[0];
   const text = (candidate?.content?.parts || []).map(p=>p.text || "").join("\n").trim();
   if (!text) throw new Error("Gemini hat keine Textantwort geliefert.");
