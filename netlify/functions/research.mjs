@@ -1,9 +1,10 @@
-import {callGemini,json} from "./_lib/gemini.mjs";
+import {callGemini,json,rateLimit} from "./_lib/gemini.mjs";
 import {getStore} from "@netlify/blobs";
 const providers=["ChatGPT / OpenAI","Claude / Anthropic","Gemini / Google","Grok / xAI","Perplexity","Microsoft Copilot","Mistral","DeepSeek","Meta AI"];
 export default async (req) => {
   if(req.method!=="POST") return json({error:"POST erforderlich."},405);
   try {
+    if(!(await rateLimit(req,"research",3,60*60*1000))) return json({ok:false,error:"Das Recherche-Limit ist erreicht. Bitte später erneut versuchen."},429);
     const body=await req.json().catch(()=>({}));
     const target=String(body.provider||"alle neun KI-Systeme").slice(0,80);
     const scope=target==="alle neun KI-Systeme"?providers.join(", "):target;
