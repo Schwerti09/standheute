@@ -19,9 +19,10 @@ API-Key niemals in HTML/Browser-JavaScript oder im Repository hinterlegen. Nach 
 - `/.netlify/functions/ask`: Gemini-KI-Lehrer mit Google Search Grounding.
 - `/.netlify/functions/research`: recherchiert aktuelle Anbieterinformationen und speichert Ergebnisse in Netlify Blobs.
 - `/.netlify/functions/live-data`: liefert den letzten gespeicherten Recherche-Stand.
-- `daily-refresh`: automatische tägliche Recherche um 06:00 UTC. In Netlify unter Functions kann sie über **Run now** manuell gestartet werden.
+- `daily-refresh`: täglicher Scheduler um 06:00 UTC; startet `daily-research-background`.
+- `daily-research-background`: führt die längere Gemini-Recherche im Background aus und speichert das Ergebnis. In Netlify kann der Scheduler unter Functions über **Run now** manuell gestartet werden.
 
-Netlify Blobs speichert den letzten Stand dauerhaft im EU-Frankfurt-Store. Die geplante Funktion läuft nur für den veröffentlichten Production-Deploy.
+Netlify Blobs speichert den letzten Stand dauerhaft im EU-Frankfurt-Store. Der Scheduler läuft nur für den veröffentlichten Production-Deploy. Der eigentliche Recherchejob läuft als Background Function und hat dadurch ein längeres Ausführungsfenster.
 
 ## Redaktionelle Daten
 Die Angaben aus der gelieferten Datei „StandHeute – dein KI-Lehrer“ wurden in die Website übernommen. Die Ausgangsdatei enthält für die Produktmeldungen keine Quellen-URLs. Daher sind sie als Ausgangsbestand gekennzeichnet und nicht automatisch verifiziert. Die Gemini-Live-Recherche ergänzt Webquellen und kennzeichnet Unsicherheiten. Vor öffentlicher Verwendung sind Aussagen und Preise redaktionell zu prüfen.
