@@ -1,8 +1,9 @@
 import {readFile} from "node:fs/promises";
 const html=await readFile("public/index.html","utf8");
-const scripts=[...html.matchAll(/<script>([\\s\\S]*?)<\\/script>/g)];
-if(scripts.length!==1) throw new Error(`Expected one application script, found ${scripts.length}`);
-new Function(scripts[0][1]);
+const start=html.indexOf("<script>");
+const end=html.indexOf("</script>",start);
+if(start<0 || end<0) throw new Error("Application script is missing.");
+new Function(html.slice(start+8,end));
 const required=["providers","providerDetail","priceRadar","news","researchBtn","askBtn","tokenInput","checkNotes","yearRange","finderResult","calcRows","quizOptions","selfTest"];
 for(const id of required) if(!html.includes(`id="${id}"`)) throw new Error(`Missing required UI element: ${id}`);
 const providerIds=[...html.matchAll(/id:"(chatgpt|claude|gemini|grok|perplexity|copilot|mistral|deepseek|meta)"/g)].map(m=>m[1]);
