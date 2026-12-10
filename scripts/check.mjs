@@ -1,0 +1,10 @@
+import {readFile} from "node:fs/promises";
+const html=await readFile("public/index.html","utf8");
+const scripts=[...html.matchAll(/<script>([\\s\\S]*?)<\\/script>/g)];
+if(scripts.length!==1) throw new Error(`Expected one application script, found ${scripts.length}`);
+new Function(scripts[0][1]);
+const required=["providers","providerDetail","priceRadar","news","researchBtn","askBtn","tokenInput","checkNotes","yearRange","finderResult","calcRows","quizOptions","selfTest"];
+for(const id of required) if(!html.includes(`id="${id}"`)) throw new Error(`Missing required UI element: ${id}`);
+const providerIds=[...html.matchAll(/id:"(chatgpt|claude|gemini|grok|perplexity|copilot|mistral|deepseek|meta)"/g)].map(m=>m[1]);
+if(new Set(providerIds).size!==9) throw new Error("Expected all nine provider records.");
+console.log("StandHeute checks passed: browser script syntax, required UI anchors and nine provider records.");
