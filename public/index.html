@@ -329,7 +329,7 @@ catch(e){body.classList.remove("streaming");m.querySelector(".status")?.remove()
 if(aborted&&R.text){R.flush();meta.innerHTML='<span class="pill">Gestoppt</span>';history.push({role:"user",text:q},{role:"model",text:R.text})}
 else{body.innerHTML='<div class="errbox">'+(aborted?"Anfrage abgebrochen.":esc(e.message))+'</div>';meta.innerHTML='<button data-retry>Erneut versuchen ↻</button>';meta.querySelector("[data-retry]").onclick=()=>{m.previousElementSibling?.remove();m.remove();askFrom(q)};if(!aborted)setLive("Verbindung prüfen")}}
 finally{setBusy(false);ctrl=null;scrollThread()}}
-function askFrom(q){if(busy)return;qEl.value=q;grow();document.getElementById("lehrer").scrollIntoView({behavior:reduced?"auto":"smooth"});ask()}
+function askFrom(q){if(busy)return;qEl.value=q;grow();const target=document.getElementById("lehrer");window.scrollTo({top:target.getBoundingClientRect().top+window.scrollY+110,behavior:reduced?"auto":"smooth"});ask()}
 askBtn.onclick=ask;qEl.onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();ask()}};
 $$("[data-question]").forEach(b=>b.onclick=()=>askFrom(b.dataset.question));
 $("#newChat").onclick=()=>{ctrl?.abort();history=[];thread.innerHTML='<div class="empty" id="emptyState"><div class="orb"></div><h3>Neues Gespräch.</h3><p>Was möchtest du als Nächstes verstehen?</p></div>';qEl.focus()};
