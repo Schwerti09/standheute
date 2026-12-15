@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0c0f0d">
-<title>StandHeute – Cinematic Intro</title>
+<title>KI StandHeute – Cinematic Intro</title>
 <style>
 :root{color-scheme:dark;--bg:#0c0f0d;--lime:#cbee6b;--muted:#a9b19f}
 *{box-sizing:border-box}
@@ -43,14 +43,14 @@ button:focus-visible{outline:3px solid white;outline-offset:4px}
 </style>
 </head>
 <body>
-<main class="scene" id="scene" aria-label="StandHeute Intro">
+<main class="scene" id="scene" aria-label="KI StandHeute Intro">
 <canvas id="particles" aria-hidden="true"></canvas>
 <section class="content">
 <div class="eyebrow">Eine neue Perspektive auf künstliche Intelligenz</div>
 <h1 class="headline" id="headline">Die KI-Welt.<br><em>Durchblick statt Hype.</em></h1>
 <p class="subline" id="subline">Neue Systeme. Neue Möglichkeiten. Neue Fragen.</p>
-<div class="brand" id="brand" aria-label="StandHeute">
-<span class="mark" aria-hidden="true"></span><span class="brandname">standheute</span>
+<div class="brand" id="brand" aria-label="KI StandHeute">
+<span class="mark" aria-hidden="true"></span><span class="brandname">ki standheute</span>
 </div>
 <div class="tagline">Die KI-Welt. Durchblick statt Hype.</div>
 </section>
@@ -60,6 +60,7 @@ button:focus-visible{outline:3px solid white;outline-offset:4px}
 <button id="skip" class="secondary" hidden>Intro überspringen</button>
 </div>
 <div class="status" id="status">TON AKTIVIEREN · DEUTSCHE SPRACHAUSGABE</div>
+<div style="position:fixed;left:18px;top:14px;z-index:30"><nav aria-label="Rechtliches" style="display:flex;gap:16px;flex-wrap:wrap;font:11px ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;opacity:.65"><a href="/impressum.html" style="color:inherit">Impressum</a><a href="/datenschutz.html" style="color:inherit">Datenschutz</a><a href="/transparenz.html" style="color:inherit">So verdient KI StandHeute</a></nav></div>
 </main>
 <script>
 (()=>{
@@ -68,7 +69,7 @@ const lines=[
 {text:'Jeden Tag verändert künstliche Intelligenz unsere Welt.',stage:'opening'},
 {text:'Neue Systeme. Neue Möglichkeiten. Neue Fragen.',stage:'surge'},
 {text:'Doch wer behält den Überblick?',stage:'turn'},
-{text:'StandHeute.',stage:'brand'},
+{text:'KI StandHeute.',stage:'brand'},
 {text:'Die KI-Welt. Durchblick statt Hype.',stage:'finish'}
 ];
 let stopped=false;
@@ -99,14 +100,14 @@ speechSynthesis.speak(utterance);
 }
 async function play(){
 if(!('speechSynthesis'in window)){status.textContent='Dieser Browser unterstützt keine Sprachsynthese.';return}
-stopped=false;start.hidden=true;skip.hidden=false;status.textContent='STANDHEUTE · INTRO LÄUFT';
+stopped=false;start.hidden=true;skip.hidden=false;status.textContent='KI STANDHEUTE · INTRO LÄUFT';
 speechSynthesis.cancel();
 document.getElementById('headline').innerHTML='Die KI-Welt.<br><em>Durchblick statt Hype.</em>';
 document.getElementById('subline').textContent='Neue Systeme. Neue Möglichkeiten. Neue Fragen.';
 for(let i=0;i<lines.length;i++){if(stopped)break;await speakLine(lines[i],i)}
-if(!stopped){setStage('finish');caption.textContent='';status.textContent='STANDHEUTE · DURCHBLICK STATT HYPE';skip.hidden=true;start.hidden=false;start.textContent='↻ Intro erneut starten'}
+if(!stopped){setStage('finish');caption.textContent='';status.textContent='KI STANDHEUTE · DURCHBLICK STATT HYPE';skip.hidden=true;start.hidden=false;start.textContent='↻ Intro erneut starten'}
 }
-function stop(){stopped=true;speechSynthesis.cancel();caption.textContent='';caption.style.opacity='0';scene.classList.remove('active','surge');scene.classList.add('brand-reveal','finished');skip.hidden=true;start.hidden=false;start.textContent='↻ Intro erneut starten';status.textContent='STANDHEUTE · DURCHBLICK STATT HYPE'}
+function stop(){stopped=true;speechSynthesis.cancel();caption.textContent='';caption.style.opacity='0';scene.classList.remove('active','surge');scene.classList.add('brand-reveal','finished');skip.hidden=true;start.hidden=false;start.textContent='↻ Intro erneut starten';status.textContent='KI STANDHEUTE · DURCHBLICK STATT HYPE'}
 start.addEventListener('click',play);skip.addEventListener('click',stop);
 if('speechSynthesis'in window){speechSynthesis.onvoiceschanged=()=>{}}
 const canvas=document.getElementById('particles'),ctx=canvas.getContext('2d');let w=0,h=0,particles=[];
