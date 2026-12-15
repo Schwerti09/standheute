@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0c0f0d"><meta name="description" content="Wie sich KI StandHeute finanziert: gekennzeichnete Partnerlinks, unabhängige Empfehlungen."><title>So verdient KI StandHeute</title><link rel="canonical" href="https://ki-standheute.click/transparenz.html"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%230c0f0d'/%3E%3Ccircle cx='32' cy='32' r='15' fill='%23cbee6b'/%3E%3C/svg%3E"><link rel="stylesheet" href="/legal.css"></head>
+<body>
+<header class="top"><a class="brand" href="/"><span class="mark"></span>ki standheute</a><a class="back" href="/">← Zur Website</a></header>
+<main>
+<div class="eyebrow">Transparenz</div>
+<h1>So verdient <em>KI StandHeute.</em></h1>
+<p class="lead">KI StandHeute ist kostenlos und ohne Werbebanner. Finanziert wird die Seite über Partnerlinks. Hier steht offen, wie das funktioniert und was das für dich bedeutet.</p>
+
+<h2>Was ist ein Partnerlink?</h2>
+<p>Manche Anbieter von KI-Werkzeugen zahlen eine Provision, wenn jemand über einen Link von KI StandHeute ein Abo abschließt. Für dich ändert sich der Preis nicht.</p>
+<div class="card">So sieht ein Partnerlink bei uns immer aus: <a class="aff" href="#beispiel" onclick="return false">Beispiel-Werkzeug <span class="ad-tag">Anzeige</span></a><br><span class="small">Das Label „Anzeige“ steht direkt am Link, auch in Kästen, Karten und unter Antworten des KI-Lehrers.</span></div>
+
+<h2>Was wir zusagen</h2>
+<ul>
+<li><b>An den neun KI-Systemen im Handbuch verdienen wir nichts.</b> ChatGPT, Claude, Gemini, Grok, Perplexity, Copilot, Mistral, DeepSeek und Meta AI werden ohne Partnerlink und gleichwertig beschrieben.</li>
+<li><b>Die Rangliste im KI-Finder hängt nie von einer Provision ab.</b> Passende Werkzeuge erscheinen getrennt darunter, ausgewählt nur nach deinen Antworten und alphabetisch sortiert. Das prüft ein automatischer Test bei jeder Veröffentlichung.</li>
+<li><b>Der KI-Lehrer verkauft nichts.</b> Das Modell ist angewiesen, keine Produkte zu empfehlen und keine Werbelinks auszugeben. Ein Hinweis „Weiterlernen“ erscheint nur nach einer festen Regel: wenn deine Frage zu einem Stichwort eines Partners passt.</li>
+<li><b>Kein Tracking.</b> Wir zählen nur, welcher Partnerlink an welchem Tag in welchem Bereich angeklickt wurde, ohne IP-Adresse und ohne Cookies. Details in der <a href="/datenschutz.html">Datenschutzerklärung</a>.</li>
+<li><b>Geprüfte Konditionen.</b> Die Bedingungen jedes Partners werden spätestens alle 90 Tage geprüft. Der Selbsttest auf der Startseite schlägt sonst Alarm.</li>
+</ul>
+
+<h2>Aktuelle Partner</h2>
+<div id="partnerList"><p>Derzeit sind keine Partnerlinks aktiv.</p></div>
+<p class="small">Fragen oder Hinweise? Schreib an <a href="mailto:info@ki-standheute.click">info@ki-standheute.click</a>.</p>
+</main>
+<footer><a href="/">Startseite</a><a href="/impressum.html">Impressum</a><a href="/datenschutz.html">Datenschutz</a><a href="/transparenz.html" aria-current="page">So verdient KI StandHeute</a></footer>
+<script src="/partners.js"></script><script src="/js/partner-logic.js"></script>
+<script>
+(function(){var P=(window.KI_PARTNERS||[]).slice().sort(function(a,b){return a.name.localeCompare(b.name,"de")});if(!P.length||!window.KIPartner)return;
+var duty=P.filter(function(p){return p.pflichttext}).map(function(p){return p.pflichttext});
+document.getElementById("partnerList").innerHTML="<ul>"+P.map(function(p){return "<li>"+KIPartner.link(p,"transparenz")+" – "+p.beschreibung.replace(/[&<>]/g,"")+"</li>"}).join("")+"</ul>"+(duty.length?'<p class="small">'+duty.join(" ").replace(/[&<>]/g,"")+"</p>":"")})();
+</script>
+</body></html>

@@ -81,14 +81,33 @@ export function streamResponse(events, {onDone, headers={}, start={}, model=MODE
   }), {headers:{"content-type":"application/x-ndjson; charset=utf-8","cache-control":"no-store","x-accel-buffering":"no",...headers}});
 }
 
+// Global daily cap for paid AI calls, so a traffic spike cannot run up unlimited costs.
+// Limits are set per function through environment variables (see README).
+export async function dailyBudget(namespace, max) {
+  try {
+    const {getStore}=await import("@netlify/blobs");
+    const store=getStore("standheute-rate-limits",{region:"eu-central-1"});
+    const key=new Date().toISOString().slice(0,10)+"/budget:"+namespace;
+    const used=(await store.get(key,{type:"json"}))||0;
+    if(used>=max) return false;
+    await store.setJSON(key,used+1);
+    return true;
+  } catch (error) {
+    console.error("Budget storage unavailable:",error);
+    return true;
+  }
+}
+
 export async function rateLimit(req, namespace, max, windowMs) {
   try {
     const {getStore}=await import("@netlify/blobs");
     const {createHash}=await import("node:crypto");
     const ip=req.headers.get("x-nf-client-connection-ip") || (req.headers.get("x-forwarded-for")||"unknown").split(",")[0].trim();
-    const id=createHash("sha256").update(ip).digest("hex").slice(0,32);
+    // Pseudonymised: the hash includes the current day, so entries cannot be linked across days.
+    const id=createHash("sha256").update(ip+"|"+new Date().toISOString().slice(0,10)).digest("hex").slice(0,32);
     const store=getStore("standheute-rate-limits",{region:"eu-central-1"});
-    const key=namespace+":"+id;
+    // Keys start with the day; daily-refresh deletes everything from earlier days.
+    const key=new Date().toISOString().slice(0,10)+"/"+namespace+":"+id;
     const now=Date.now();
     const previous=await store.get(key,{type:"json"});
     const current=previous && previous.resetAt>now ? previous : {count:0,resetAt:now+windowMs};
@@ -99,5 +118,15 @@ export async function rateLimit(req, namespace, max, windowMs) {
     console.error("Rate limit storage unavailable:",error);
     return true;
   }
+}
+// Deletes rate-limit and budget entries from earlier days (called by the daily scheduler).
+export async function purgeOldLimits() {
+  const {getStore}=await import("@netlify/blobs");
+  const store=getStore("standheute-rate-limits",{region:"eu-central-1"});
+  const today=new Date().toISOString().slice(0,10);
+  const {blobs}=await store.list();
+  const old=blobs.map(b=>b.key).filter(k=>!k.startsWith(today+"/"));
+  for(const k of old) await store.delete(k);
+  return old.length;
 }
 export { json, MODEL };
