@@ -1,6 +1,6 @@
 # KI StandHeute · Das lebendige KI-Handbuch
 
-Eine hochwertige, responsive KI-Wissensplattform unter https://ki-standheute.click (bisher https://standheute.netlify.app) mit neun Anbieterprofilen, interaktiven Lernmodulen, einem KI-Lehrer mit Echtzeit-Streaming und Live-Web-Recherche.
+Eine hochwertige, responsive KI-Wissensplattform unter https://ki-standheute.online (bisher https://standheute.netlify.app) mit neun Anbieterprofilen, interaktiven Lernmodulen, einem KI-Lehrer mit Echtzeit-Streaming und Live-Web-Recherche.
 
 ## Netlify-Deployment
 - Build command: `npm run build`

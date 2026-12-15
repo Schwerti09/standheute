@@ -1,4 +1,4 @@
 User-agent: *
 Disallow: /go/
 Disallow: /api/
-Sitemap: https://ki-standheute.click/sitemap.xml
+Sitemap: https://ki-standheute.online/sitemap.xml
