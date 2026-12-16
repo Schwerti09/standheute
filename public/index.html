@@ -440,4 +440,5 @@ const bar=$("#progress");addEventListener("scroll",()=>{const h=document.documen
 $$("[data-count]").forEach(el=>{const n=+el.dataset.count;if(reduced){el.textContent=n;return}let s=null;const f=t=>{s??=t;const k=Math.min(1,(t-s)/1200);el.textContent=Math.round(n*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f)};setTimeout(()=>requestAnimationFrame(f),500)});
 renderProviders();loadLive();
 </script>
+<script src="/zaehler.js" defer></script>
 </body></html>

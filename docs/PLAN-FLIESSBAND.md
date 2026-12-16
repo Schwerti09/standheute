@@ -220,13 +220,13 @@ Vorschlag Liefertag: **Samstag**. Der ist im Netz noch frei: Mo TWM, Di HANSI, M
 - Startklar-Checks pro Woche.
 - Besuche über KI-Assistenten (ChatGPT, Perplexity, Gemini).
 
-## 11. Offene Entscheidungen für Rolle
-1. **Wie offen ist der Beweis?** Domains der 7 Portale nennen oder nur Kürzel? Geldzahlen (z. B. Awin-Provision) zeigen oder nie?
-2. **Kostenbuch:** Gibst du die echten Monatskosten frei (Netlify-Plan je Konto, Domains, Claude-Abo, Resend)?
-3. **Name des Bereichs:** „Mit KI bauen“, „Das KI-Fließband“ oder ein eigener Name?
-4. **Eigene Produkte** (Vorlagen-Paket, Kurs, Begleitung): ja/nein, und wann?
-5. **Liefertag Samstag** ok?
-6. **Gesicht:** Tritt „R. Schwertfechter“ als Erbauer auf (Foto, Geschichte, Fortbildung)? Das stärkt die Glaubwürdigkeit (echte Erfahrung).
+## 11. Entscheidungen Rolle (16.12.2026)
+1. **Offenheit:** Domains der Portale, Besucher, Aufrufe und Klicks dürfen öffentlich sein. **Nie Geldbeträge** (keine Provision, kein Umsatz).
+2. **Kostenbuch:** ja, echte Kosten zeigen. Netlify immer im Pro-Tarif. Beträge mit Quelle und Stand; fehlende Beträge liefert Rolle.
+3. **Name:** Menü/Bereich **„Mit KI bauen“** (Suchbegriff), das Produkt darin heißt **„Das KI-Fließband“** (Rolle hat die Wahl dem Fenster überlassen).
+4. **Gesicht:** Rolles Geschichte ja (Erbauer, Fortbildung), **kein Foto**. Öffentlich nur „R. Schwertfechter“.
+5. **Eigene Produkte:** ja (Vorlagen-Paket, Kurs, Begleitung). Auf der Seite trotzdem keine Einnahme-Versprechen.
+6. **Liefertag Samstag:** vorgeschlagen, noch nicht ausdrücklich bestätigt.
 
 ## 12. Risiken und wie wir sie klein halten
 - **Interna verraten:** Keine Schlüssel, Site-IDs, Konten oder Rohdaten öffentlich, nur freigegebene, gerundete Zahlen.

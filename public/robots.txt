@@ -1,4 +1,5 @@
 User-agent: *
 Disallow: /go/
 Disallow: /api/
+Disallow: /zaehler/
 Sitemap: https://ki-standheute.online/sitemap.xml

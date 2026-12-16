@@ -31,4 +31,5 @@
 var duty=P.filter(function(p){return p.pflichttext}).map(function(p){return p.pflichttext});
 document.getElementById("partnerList").innerHTML="<ul>"+P.map(function(p){return "<li>"+KIPartner.link(p,"transparenz")+" – "+p.beschreibung.replace(/[&<>]/g,"")+"</li>"}).join("")+"</ul>"+(duty.length?'<p class="small">'+duty.join(" ").replace(/[&<>]/g,"")+"</p>":"")})();
 </script>
+<script src="/zaehler.js" defer></script>
 </body></html>

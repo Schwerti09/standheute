@@ -73,4 +73,5 @@ $('pause').addEventListener('click',()=>{if(!playing)return;if(!paused){speechSy
 $('restart').addEventListener('click',()=>{stopSpeech();playing=false;current=0;$('caption').textContent='';$('play').textContent='▶ Rundgang starten';$('pause').disabled=true;$('time').textContent='BEREIT · TON WIRD BEIM START AKTIVIERT';render()});
 render();if('speechSynthesis'in window)speechSynthesis.onvoiceschanged=()=>{};
 })();
-</script></body></html>
+</script><script src="/zaehler.js" defer></script>
+</body></html>

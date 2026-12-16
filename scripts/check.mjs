@@ -64,5 +64,37 @@ if(quizOrder.join()!==[...quizOrder].sort((a,b)=>a.localeCompare(b,"de")).join()
 const rankSrc=html.slice(html.indexOf("function rank()"),html.indexOf("$(\"#finderResult\").innerHTML"));
 if(/PARTNERS|KP\.|provision/i.test(rankSrc)) fail("Die Finder-Rangliste darf keine Partnerdaten verwenden.");
 
+// --- LEITSTAND-Regeln (docs/PLAN-FLIESSBAND.md Kap. 8): Startseite schlank, Zähler überall, Sicherheits-Header.
+if(Buffer.byteLength(html)>250*1024) fail(`index.html wiegt ${Math.round(Buffer.byteLength(html)/1024)} KB, Grenze 250 KB (LEHRE BELLA).`);
+for(const f of pages){
+  const s=await readFile("public/"+f,"utf8");
+  if(!s.includes('<script src="/zaehler.js" defer></script>')) fail(`${f}: Zähler v2 (/zaehler.js) fehlt.`);
+}
+const toml=await readFile("netlify.toml","utf8");
+for(const h of ["Strict-Transport-Security","Content-Security-Policy","X-Content-Type-Options","Referrer-Policy"]) if(!toml.includes(h)) fail(`netlify.toml: Header ${h} fehlt.`);
+const robots=await readFile("public/robots.txt","utf8");
+if(/Disallow:\s*\/\s*$/m.test(robots)) fail("robots.txt sperrt die ganze Seite.");
+if(/noindex/i.test(html.slice(0,html.indexOf("</head>")))) fail("Startseite steht auf noindex.");
+
+// --- Fließband-Daten: jede Zahl mit Quelle und Stand (REGEL: keine erfundene Zahl).
+const bandFiles=(await readdir("data/band").catch(()=>[])).filter(f=>f.endsWith(".json"));
+const zahlFelder=["betrag","wert","preis","anzahl"];
+function zahlenPruefen(o,ort){
+  if(Array.isArray(o)){o.forEach((x,i)=>zahlenPruefen(x,`${ort}[${i}]`));return;}
+  if(!o||typeof o!=="object") return;
+  if(zahlFelder.some(k=>typeof o[k]==="number")){
+    if(!/^https:\/\//.test(o.quelle||"")) fail(`${ort}: Zahl ohne Quelle (quelle: https://…).`);
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(o.stand||"")) fail(`${ort}: Zahl ohne Stand (stand: JJJJ-MM-TT).`);
+    const alter=(Date.now()-Date.parse(o.stand))/864e5;
+    if(alter>60) warnings.push(`${ort}: Stand ${o.stand} ist ${Math.floor(alter)} Tage alt (älter als 60 Tage).`);
+  }
+  for(const [k,v] of Object.entries(o)) if(v&&typeof v==="object") zahlenPruefen(v,`${ort}.${k}`);
+}
+for(const f of bandFiles){
+  const d=JSON.parse(await readFile("data/band/"+f,"utf8"));
+  zahlenPruefen(d,`data/band/${f}`);
+  for(const b of d.bausteine||[]) if(b.partner && !data.partner[b.partner]) fail(`data/band/${f}: Baustein ${b.id} nennt unbekannten Partner ${b.partner}.`);
+}
+
 for(const w of warnings) console.warn("WARNUNG: "+w);
 console.log(`KI StandHeute checks passed: script syntax, UI anchors, nine providers, legal pages on ${pages.length} pages, ${Object.keys(data.partner).length} partner records (${pub.length} aktiv), labels and independence.`);

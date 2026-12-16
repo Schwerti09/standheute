@@ -1,0 +1,12 @@
+{
+  "_hinweis": "Station 0 des KI-Fließbands (docs/PLAN-FLIESSBAND.md Kap. 3). Keine Zahlen hier; Zahlen gehören in bausteine.json mit quelle + stand.",
+  "ziele": [
+    {"id": "ratgeber", "titel": "Ratgeber- oder Infoseite", "kurz": "Wissen verständlich aufbereiten und bei Google gefunden werden.", "beispiel": "TWM"},
+    {"id": "vergleich", "titel": "Vergleichs- und Partnerseite", "kurz": "Angebote vergleichen und über Partnerlinks verdienen – nur mit eigenen Daten.", "beispiel": "HANSI"},
+    {"id": "werkzeug", "titel": "Rechner oder Werkzeug", "kurz": "Ein kleines Online-Werkzeug, das eine Frage sofort beantwortet.", "beispiel": "HOL"},
+    {"id": "app", "titel": "App mit Login und Daten", "kurz": "Nutzer melden sich an und speichern etwas.", "beispiel": null},
+    {"id": "produkt", "titel": "Digitales Produkt verkaufen", "kurz": "Vorlage, Kurs oder E-Book verkaufen.", "beispiel": null},
+    {"id": "automatisierung", "titel": "Abläufe automatisieren", "kurz": "Wiederkehrende Arbeit an KI und Werkzeuge abgeben.", "beispiel": "LEITSTAND"},
+    {"id": "netz", "titel": "Mehrere Projekte als Netz", "kurz": "Von einer Seite zu vielen – mit gemeinsamen Regeln und Gedächtnis.", "beispiel": "LEITSTAND"}
+  ]
+}

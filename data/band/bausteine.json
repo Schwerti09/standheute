@@ -1,0 +1,5 @@
+{
+  "_hinweis": "Station 1 (Bauplan). Jedes Objekt mit Zahl (betrag/wert) braucht quelle (https://…) und stand (JJJJ-MM-TT); check.mjs bricht sonst ab und warnt ab 60 Tagen Alter. Partner nur per Slug aus data/partners.json, unsereWahl unabhängig von Provision.",
+  "schichten": ["ki-werkzeug", "code", "daten", "hosting", "mail", "domain", "zaehler", "partnernetz"],
+  "bausteine": []
+}

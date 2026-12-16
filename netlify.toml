@@ -19,3 +19,8 @@
     Referrer-Policy = "strict-origin-when-cross-origin"
     X-Frame-Options = "DENY"
     Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+    Strict-Transport-Security = "max-age=31536000"
+    # Alles kommt von der eigenen Domain (Schriften lokal, KI-Funktionen unter /.netlify/functions).
+    # Inline-Skripte und onclick-Attribute der Startseite brauchen 'unsafe-inline'.
+    # Neue fremde Quelle (Bild, Skript, fetch) hier eintragen, sonst blockiert der Browser sie.
+    Content-Security-Policy = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; media-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"

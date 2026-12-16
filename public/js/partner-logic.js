@@ -45,7 +45,7 @@
   }
 
   function link(p, modul) {
-    return '<a class="aff" href="' + esc(href(p, modul)) + '" rel="sponsored nofollow noopener" target="_blank" data-partner="' + esc(p.slug) + '" data-modul="' + esc(modul) + '">' + esc(p.name) + ' <span class="ad-tag">Anzeige</span></a>';
+    return '<a class="aff" href="' + esc(href(p, modul)) + '" rel="sponsored nofollow noopener" target="_blank" data-partner="' + esc(p.slug) + '" data-modul="' + esc(modul) + '" data-platz="' + esc(modul) + '">' + esc(p.name) + ' <span class="ad-tag">Anzeige</span></a>';
   }
 
   var NOTE = 'Partnerlink: Bei einem Kauf erhalten wir ggf. eine Provision, du zahlst nicht mehr. <a href="/transparenz.html">So verdient KI StandHeute</a>';
