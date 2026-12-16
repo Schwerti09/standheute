@@ -58,7 +58,7 @@
       "kategorie": "Audio & Sprache",
       "netzwerk": "PartnerStack",
       "anmeldung": "https://elevenlabs.io/affiliates",
-      "ziel": "",
+      "ziel": "https://try.elevenlabs.io/euw04hddiex4",
       "direkt": false,
       "beschreibung": "Natürliche KI-Stimmen zum Vertonen und Vorlesen.",
       "module": ["finder", "lehrer", "kosten"],
@@ -67,7 +67,7 @@
       "auflagen": ["Kein Bieten auf die Marke", "Pflicht-Markenzeile aus den ElevenLabs-Bedingungen als 'pflichttext' eintragen"],
       "pflichttext": "",
       "konditionen": "22 % wiederkehrend, 12 Monate",
-      "geprueft": ""
+      "geprueft": "2026-12-15"
     },
     "make": {
       "name": "Make",
@@ -75,7 +75,7 @@
       "kategorie": "Automatisierung & Agenten",
       "netzwerk": "eigenes Programm",
       "anmeldung": "https://www.make.com/en/affiliate",
-      "ziel": "",
+      "ziel": "https://www.make.com/en/register?pc=kistandheute",
       "direkt": false,
       "beschreibung": "Abläufe und KI-Agenten ohne Code zusammenklicken.",
       "module": ["agenten", "lehrer"],
@@ -84,7 +84,7 @@
       "auflagen": ["Auszahlung ab 100 $ und 3 zahlenden Nutzern, nur Wise"],
       "pflichttext": "",
       "konditionen": "35 % wiederkehrend, 12 Monate",
-      "geprueft": ""
+      "geprueft": "2026-12-15"
     },
     "n8n": {
       "name": "n8n",
