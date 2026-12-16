@@ -313,7 +313,7 @@
       "kategorie": "Video",
       "netzwerk": "Rewardful",
       "anmeldung": "",
-      "ziel": "",
+      "ziel": "https://fliki.ai?via=rolf-schwertfechter",
       "direkt": false,
       "beschreibung": "Text in Videos mit KI-Stimmen verwandeln.",
       "module": ["lehrer"],
@@ -321,8 +321,8 @@
       "stichworte": ["video mit stimme"],
       "auflagen": [],
       "pflichttext": "",
-      "konditionen": "30 % wiederkehrend, lebenslang",
-      "geprueft": ""
+      "konditionen": "30 % auf alle Zahlungen, 12 Monate",
+      "geprueft": "2026-12-16"
     },
     "pictory": {
       "name": "Pictory",
@@ -347,7 +347,7 @@
       "kategorie": "Video",
       "netzwerk": "Rewardful",
       "anmeldung": "https://www.opus.pro/affiliate",
-      "ziel": "",
+      "ziel": "https://opus.pro/?via=rolf81",
       "direkt": false,
       "beschreibung": "Aus langen Videos automatisch Clips schneiden.",
       "module": ["lehrer"],
@@ -356,7 +356,7 @@
       "auflagen": ["Paid Ads verboten", "Account ohne Traffic wird nach 6 Monaten deaktiviert"],
       "pflichttext": "",
       "konditionen": "25 % wiederkehrend, 12 Monate",
-      "geprueft": ""
+      "geprueft": "2026-12-16"
     },
     "descript": {
       "name": "Descript",
@@ -578,6 +578,57 @@
       "pflichttext": "",
       "konditionen": "nicht veröffentlicht",
       "geprueft": ""
+    },
+    "fireflies": {
+      "name": "Fireflies.ai",
+      "welle": 1,
+      "kategorie": "Notizen & Meetings",
+      "netzwerk": "FirstPromoter",
+      "anmeldung": "https://fireflies.ai/affiliate",
+      "ziel": "https://fireflies.ai/?fpr=rolf-ff9b69",
+      "direkt": false,
+      "beschreibung": "KI schreibt Meetings mit und fasst sie zusammen.",
+      "module": ["notiz-check", "agenten", "lehrer"],
+      "finder": ["research"],
+      "stichworte": ["meeting", "protokoll", "mitschrift", "transkript", "besprechung", "zusammenfassung"],
+      "auflagen": ["Keine Markengebote in Suchanzeigen"],
+      "pflichttext": "",
+      "konditionen": "10 % wiederkehrend (Einstiegsstufe), höhere Stufen bis 30 %",
+      "geprueft": "2026-12-16"
+    },
+    "hostinger": {
+      "name": "Hostinger",
+      "welle": 1,
+      "kategorie": "Website & Hosting",
+      "netzwerk": "eigenes Programm",
+      "anmeldung": "https://www.hostinger.com/affiliates",
+      "ziel": "",
+      "direkt": false,
+      "beschreibung": "Eigene Website mit KI-Baukasten und Hosting.",
+      "module": ["kosten", "lehrer"],
+      "finder": [],
+      "stichworte": ["website", "webseite", "homepage", "hosting", "domain", "baukasten"],
+      "auflagen": ["Manuelle Prüfung bis 5 Werktage", "Auszahlung ab 100 $ (PayPal)"],
+      "pflichttext": "",
+      "konditionen": "40-60 % laut Blogs, unbestätigt",
+      "geprueft": ""
+    },
+    "digistore24": {
+      "name": "KI-Kompetenz-Toolkit 2027",
+      "welle": 1,
+      "kategorie": "Lernen & Kurse",
+      "netzwerk": "Digistore24",
+      "anmeldung": "https://www.digistore24.com/de/home/affiliate",
+      "ziel": "https://www.checkout-ds24.com/redir/764632/schwerti123/",
+      "direkt": false,
+      "beschreibung": "Vorlagen für die KI-Kompetenzpflicht nach Art. 4 EU-KI-Verordnung: Inventar, KI-Richtlinie, Schulung und Nachweis (Anbieter: imkelo, via Digistore24).",
+      "module": ["quiz", "lehrer"],
+      "finder": [],
+      "stichworte": ["kurs", "lernen", "weiterbildung", "prompt", "prompts"],
+      "auflagen": ["Jedes Produkt einzeln auf Qualität prüfen, keine Reich-schnell-Kurse"],
+      "pflichttext": "",
+      "konditionen": "50 % je Verkauf (66,39 €)",
+      "geprueft": "2026-12-16"
     }
   }
 }

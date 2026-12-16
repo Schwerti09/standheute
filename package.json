@@ -8,6 +8,7 @@
   },
   "dependencies": {
     "@netlify/blobs": "^10.0.0",
-    "openai": "^7.72.0"
+    "openai": "^7.72.0",
+    "resend": "^6.45.0"
   }
 }
